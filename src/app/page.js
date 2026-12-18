@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import Logo from "@/components/Logo";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -139,6 +139,13 @@ const socials = [
   { name: "WhatsApp", url: "https://wa.me/", mark: "WA", color: "#25D366" }
 ];
 
+const fontStyles = [
+  { family: "Arial, sans-serif", weight: 900, color: "#3197ce", italic: false },
+  { family: "Georgia, serif", weight: 700, color: "#ce31a4", italic: true },
+  { family: "'Trebuchet MS', sans-serif", weight: 800, color: "#557bd0", italic: false },
+  { family: "Georgia, serif", weight: 400, color: "#14283d", italic: true },
+];
+
 export default function BlogPage() {
   const [activeCategory, setActiveCategory] = useState("All Insights");
   const [search, setSearch] = useState("");
@@ -190,6 +197,16 @@ export default function BlogPage() {
     setActiveCategory(category);
     setVisibleCount(6);
   };
+
+  const [ideaIndex, setIdeaIndex] = useState(0);
+
+useEffect(() => {
+  const interval = setInterval(() => {
+    setIdeaIndex((prev) => (prev + 1) % fontStyles.length);
+  }, 2500);
+
+  return () => clearInterval(interval);
+}, []);
 
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#f5f9fd] font-sans text-[#14283d]">
@@ -312,14 +329,68 @@ export default function BlogPage() {
                   animate="visible"
                   variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.12 } } }}
                 >
-                  <motion.div variants={fadeUp} className="mb-7 inline-flex items-center gap-3 rounded-full border border-[#3197ce]/20 bg-white/80 px-4 py-2 text-xs font-extrabold tracking-[0.18em] text-[#3197ce] shadow-sm">
+                  <motion.div
+                    variants={{
+                      hidden: {
+                        opacity: 0,
+                        y: 18,
+                        filter: "blur(12px)",
+                      },
+                      visible: {
+                        opacity: 1,
+                        y: 0,
+                        filter: "blur(0px)",
+                        transition: {
+                          duration: 1,
+                          ease: "easeOut",
+                        },
+                      },
+                    }}
+                    initial="hidden"
+                    animate="visible"
+                    className="mb-7 inline-flex items-center gap-3 rounded-full border border-[#3197ce]/20 bg-white/80 px-4 py-2 text-xs font-extrabold tracking-[0.18em] text-[#3197ce] shadow-sm"
+                  >
                     <span className="h-2 w-2 animate-pulse rounded-full bg-[#ce31a4]" />
                     THE OKTACON BLOG HUB
                   </motion.div>
-
-                  <motion.h1 variants={fadeUp} className="max-w-3xl text-5xl font-black leading-[1.06] tracking-[-0.055em] text-[#14283d] sm:text-6xl lg:text-7xl xl:text-[82px]">
+                 
+                  <motion.h1
+                    variants={fadeUp}
+                    className="max-w-3xl text-5xl font-black leading-[1.06] tracking-[-0.055em] text-[#14283d] sm:text-6xl lg:text-7xl xl:text-[82px]"
+                  >
                     Ideas that shape
-                    <span className="block bg-gradient-to-r from-[#3197ce] via-[#557bd0] to-[#ce31a4] bg-clip-text text-transparent">what's next.</span>
+
+                    <span className="block">
+                      what's{" "}
+                      <span className="relative inline-grid align-baseline">
+                        {/* Keeps the heading width stable */}
+                        <span className="invisible col-start-1 row-start-1" aria-hidden="true">
+                          next.
+                        </span>
+
+                        <AnimatePresence mode="wait">
+                          <motion.span
+                            key={ideaIndex}
+                            initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
+                            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                            exit={{ opacity: 0, y: -10, filter: "blur(8px)" }}
+                            transition={{
+                              duration: 0.65,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                            style={{
+                              fontFamily: fontStyles[ideaIndex].family,
+                              fontWeight: fontStyles[ideaIndex].weight,
+                              color: fontStyles[ideaIndex].color,
+                              fontStyle: fontStyles[ideaIndex].italic ? "italic" : "normal",
+                            }}
+                            className="col-start-1 row-start-1 inline-block"
+                          >
+                            next.
+                          </motion.span>
+                        </AnimatePresence>
+                      </span>
+                    </span>
                   </motion.h1>
 
                   <motion.p variants={fadeUp} className="mt-7 max-w-xl text-base leading-8 text-slate-500 md:text-lg">
@@ -529,122 +600,356 @@ export default function BlogPage() {
               </motion.div>
             </section>
 
+           
             {/* LATEST INSIGHTS */}
-            <section id="latest" className="mx-auto max-w-[1440px] scroll-mt-8 px-5 py-16 md:px-10 xl:px-16">
-              <SectionHeading kicker="EXPLORE OUR THINKING" title="Latest" accent="insights." description="Discover ideas, trends and knowledge worth exploring." />
+            <section
+              id="latest"
+              className="relative mx-auto max-w-[1440px] scroll-mt-8 overflow-hidden px-5 py-20 md:px-10 xl:px-16"
+            >
+              {/* Background decoration */}
+              <div className="pointer-events-none absolute -right-32 top-20 h-80 w-80 rounded-full bg-[#3197ce]/[0.07] blur-[100px]" />
+              <div className="pointer-events-none absolute -left-32 bottom-10 h-80 w-80 rounded-full bg-[#ce31a4]/[0.06] blur-[100px]" />
 
-              <div className="mt-8 flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
-                <div className="flex flex-wrap gap-2">
-                  {categories.map((category) => (
-                    <button
-                      key={category}
-                      onClick={() => selectCategory(category)}
-                      className={`rounded-full px-4 py-3 text-xs font-bold transition sm:text-sm ${
-                        activeCategory === category
-                          ? "bg-[#3197ce] text-white shadow-lg shadow-[#3197ce]/20"
-                          : "border border-slate-200 bg-white text-slate-500 hover:border-[#3197ce] hover:text-[#3197ce]"
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  ))}
+              <div className="relative">
+                {/* Section heading */}
+                <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                  <div>
+                    <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#3197ce]/20 bg-[#3197ce]/[0.06] px-4 py-2 text-[11px] font-extrabold tracking-[0.18em] text-[#3197ce]">
+                      <Sparkles size={14} />
+                      EXPLORE OUR THINKING
+                    </div>
+
+                    <SectionHeading
+                      title="Latest"
+                      accent="insights."
+                      description="Fresh perspectives, emerging technologies and ideas that move businesses forward."
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-3 text-sm text-slate-500">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#3197ce]/10 text-[#3197ce]">
+                      <TrendingUp size={19} />
+                    </span>
+                    <span>
+                      <strong className="block text-[#14283d]">Ideas worth exploring</strong>
+                      New perspectives for a digital future
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex min-w-0 items-center gap-3 rounded-full border border-slate-200 bg-white px-5 py-3 shadow-sm xl:w-[290px]">
-                  <Search size={17} className="shrink-0 text-[#3197ce]" />
-                  <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search insights..."
-                    className="w-full bg-transparent text-sm text-[#14283d] outline-none placeholder:text-slate-400"
-                  />
-                  {search && (
-                    <button onClick={() => setSearch("")} aria-label="Clear search" className="text-slate-400 hover:text-[#ce31a4]">
-                      <X size={15} />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between border-b border-slate-200 pb-4">
-                <span className="text-sm text-slate-500">Showing <strong className="text-[#14283d]">{visibleArticles.length}</strong> insights</span>
-                <span className="text-xs font-extrabold tracking-widest text-[#3197ce]">{filteredArticles.length.toString().padStart(2, "0")} ARTICLES</span>
-              </div>
-
-              <motion.div layout className="mt-7 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                <AnimatePresence mode="popLayout">
-                  {visibleArticles.map((article, index) => (
-                    <motion.article
-                      layout
-                      key={article.id}
-                      initial={{ opacity: 0, y: 35, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.94 }}
-                      transition={{ duration: 0.4 }}
-                      whileHover={{ y: -7 }}
-                      className="group overflow-hidden rounded-[25px] border border-slate-200/80 bg-white shadow-sm transition hover:shadow-xl"
-                    >
-                      <div className="relative h-56 cursor-pointer overflow-hidden" onClick={() => openArticle(article)}>
-                        <img src={article.image} alt={article.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#14283d]/40 to-transparent" />
-                        <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-2 text-[11px] font-extrabold text-[#3197ce] backdrop-blur">{article.category}</span>
+                {/* Filters and search */}
+                <div className="mt-10 rounded-[24px] border border-slate-200/80 bg-white/80 p-4 shadow-sm backdrop-blur-xl">
+                  <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+                    {/* Category filters */}
+                    <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
+                      {categories.map((category) => (
                         <button
-                          className={`absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full shadow-lg backdrop-blur transition ${
-                            saved.includes(article.id) ? "bg-[#ce31a4] text-white" : "bg-white/90 text-slate-600 hover:text-[#ce31a4]"
+                          key={category}
+                          onClick={() => selectCategory(category)}
+                          aria-pressed={activeCategory === category}
+                          className={`shrink-0 rounded-full px-4 py-3 text-xs font-bold transition-all duration-300 sm:text-sm ${
+                            activeCategory === category
+                              ? "bg-[#3197ce] text-white shadow-lg shadow-[#3197ce]/25"
+                              : "border border-slate-200 bg-white text-slate-500 hover:border-[#3197ce]/50 hover:bg-[#3197ce]/5 hover:text-[#3197ce]"
                           }`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleSave(article.id);
-                          }}
-                          aria-label="Save article"
                         >
-                          <Bookmark size={17} fill={saved.includes(article.id) ? "currentColor" : "none"} />
+                          {category}
                         </button>
-                      </div>
+                      ))}
+                    </div>
 
-                      <div className="p-6">
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-400">
-                          <span className="flex items-center gap-1.5"><CalendarDays size={13} />{article.date}</span>
-                          <span className="flex items-center gap-1.5"><Clock3 size={13} />{article.read}</span>
-                        </div>
-                        <h3 onClick={() => openArticle(article)} className="mt-5 cursor-pointer text-xl font-extrabold leading-snug text-[#14283d] transition group-hover:text-[#3197ce]">
-                          {article.title}
-                        </h3>
-                        <p className="mt-3 line-clamp-3 text-sm leading-7 text-slate-500">{article.excerpt}</p>
-                        <button onClick={() => openArticle(article)} className="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-[#3197ce] transition hover:gap-3">
-                          Read article <ArrowUpRight size={17} />
+                    {/* Search */}
+                    <div className="flex w-full items-center gap-3 rounded-full border border-slate-200 bg-slate-50/80 px-5 py-3 transition-all duration-300 focus-within:border-[#3197ce] focus-within:bg-white focus-within:shadow-lg focus-within:shadow-[#3197ce]/10 xl:max-w-[310px]">
+                      <Search size={18} className="shrink-0 text-[#3197ce]" />
+
+                      <input
+                        value={search}
+                        onChange={(e) => {
+                          setSearch(e.target.value);
+                          setVisibleCount(6);
+                        }}
+                        placeholder="Search articles..."
+                        className="w-full bg-transparent text-sm text-[#14283d] outline-none placeholder:text-slate-400"
+                      />
+
+                      {search && (
+                        <button
+                          onClick={() => setSearch("")}
+                          aria-label="Clear search"
+                          className="shrink-0 text-slate-400 transition hover:text-[#ce31a4]"
+                        >
+                          <X size={16} />
                         </button>
-                      </div>
-                    </motion.article>
-                  ))}
-                </AnimatePresence>
-              </motion.div>
+                      )}
+                    </div>
+                  </div>
+                </div>
 
-              {visibleArticles.length === 0 && (
-                <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-white px-5 py-16 text-center">
-                  <Search size={35} className="mx-auto text-[#3197ce]" />
-                  <h3 className="mt-5 text-2xl font-extrabold">No insights found</h3>
-                  <p className="mt-2 text-sm text-slate-500">Try another keyword or choose a different category.</p>
-                  <button
-                    onClick={() => {
-                      setSearch("");
-                      setActiveCategory("All Insights");
-                    }}
-                    className="mt-6 rounded-full bg-[#3197ce] px-6 py-3 text-sm font-bold text-white"
+                {/* Results information */}
+                <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                  <div className="text-sm text-slate-500">
+                    Showing{" "}
+                    <strong className="text-[#14283d]">
+                      {visibleArticles.length}
+                    </strong>{" "}
+                    insights
+                    {activeCategory !== "All Insights" && (
+                      <span className="ml-2 text-[#3197ce]">
+                        / {activeCategory}
+                      </span>
+                    )}
+                  </div>
+
+                  <span className="text-[11px] font-extrabold tracking-[0.18em] text-[#3197ce]">
+                    {filteredArticles.length.toString().padStart(2, "0")} ARTICLES FOUND
+                  </span>
+                </div>
+
+                {/* Editorial article grid */}
+                <motion.div
+                  layout
+                  className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-12"
+                >
+                  <AnimatePresence mode="popLayout">
+                    {visibleArticles.map((article, index) => (
+                      <motion.article
+                        layout
+                        key={article.id}
+                        initial={{ opacity: 0, y: 35, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.94 }}
+                        transition={{
+                          duration: 0.45,
+                          delay: Math.min(index * 0.06, 0.3),
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        whileHover={{ y: -6 }}
+                        className={`group relative overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-sm transition-all duration-500 hover:border-[#3197ce]/30 hover:shadow-2xl hover:shadow-[#14283d]/10 ${
+                          index === 0
+                            ? "min-h-[510px] md:col-span-2 xl:col-span-7 xl:row-span-2"
+                            : index < 3
+                              ? "min-h-[430px] xl:col-span-5"
+                              : "min-h-[420px] xl:col-span-4"
+                        }`}
+                      >
+                        {index === 0 ? (
+                          /* Large featured editorial card */
+                          <div
+                            className="absolute inset-0 cursor-pointer"
+                            onClick={() => openArticle(article)}
+                          >
+                            <img
+                              src={article.image}
+                              alt={article.title}
+                              className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-110"
+                            />
+
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#101e30] via-[#14283d]/45 to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-r from-[#14283d]/30 to-transparent" />
+
+                            {/* Featured label */}
+                            <div className="absolute left-6 top-6 flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-4 py-2 text-[10px] font-extrabold tracking-[0.15em] text-white shadow-lg backdrop-blur-xl">
+                              <span className="h-2 w-2 animate-pulse rounded-full bg-[#ce31a4]" />
+                              EDITOR'S PICK
+                            </div>
+
+                            {/* Save button */}
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleSave(article.id);
+                              }}
+                              aria-label="Save article"
+                              className={`absolute right-6 top-6 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 backdrop-blur-xl transition-all duration-300 hover:scale-110 ${
+                                saved.includes(article.id)
+                                  ? "bg-[#ce31a4] text-white"
+                                  : "bg-white/20 text-white hover:bg-white hover:text-[#ce31a4]"
+                              }`}
+                            >
+                              <Bookmark
+                                size={18}
+                                fill={
+                                  saved.includes(article.id)
+                                    ? "currentColor"
+                                    : "none"
+                                }
+                              />
+                            </button>
+
+                            {/* Featured content */}
+                            <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-9 lg:p-10">
+                              <span className="inline-flex rounded-full bg-white/15 px-4 py-2 text-[11px] font-bold text-white backdrop-blur-xl">
+                                {article.category}
+                              </span>
+
+                              <div className="mt-5 flex flex-wrap items-center gap-4 text-xs font-medium text-white/70">
+                                <span className="flex items-center gap-2">
+                                  <CalendarDays size={14} />
+                                  {article.date}
+                                </span>
+                                <span className="flex items-center gap-2">
+                                  <Clock3 size={14} />
+                                  {article.read}
+                                </span>
+                              </div>
+
+                              <h3 className="mt-4 max-w-3xl text-2xl font-black leading-tight text-white transition-colors duration-300 group-hover:text-[#d7f2ff] sm:text-3xl lg:text-4xl">
+                                {article.title}
+                              </h3>
+
+                              <p className="mt-4 max-w-2xl text-sm leading-7 text-white/75 line-clamp-2 sm:text-base">
+                                {article.excerpt}
+                              </p>
+
+                              <div className="mt-7 flex items-center justify-between">
+                                <span className="inline-flex items-center gap-2 text-sm font-extrabold text-white">
+                                  Read featured story
+                                  <ArrowUpRight
+                                    size={18}
+                                    className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+                                  />
+                                </span>
+
+                                <span className="hidden text-xs font-bold tracking-widest text-white/50 sm:block">
+                                  01 / FEATURED
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          /* Standard editorial cards */
+                          <>
+                            <div
+                              className="relative h-56 cursor-pointer overflow-hidden"
+                              onClick={() => openArticle(article)}
+                            >
+                              <img
+                                src={article.image}
+                                alt={article.title}
+                                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                              />
+
+                              <div className="absolute inset-0 bg-gradient-to-t from-[#14283d]/45 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
+
+                              <span className="absolute bottom-4 left-4 rounded-full border border-white/30 bg-white/90 px-3 py-2 text-[10px] font-extrabold text-[#3197ce] shadow-lg backdrop-blur-xl">
+                                {article.category}
+                              </span>
+
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleSave(article.id);
+                                }}
+                                aria-label="Save article"
+                                className={`absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full shadow-lg backdrop-blur-xl transition-all duration-300 hover:scale-110 ${
+                                  saved.includes(article.id)
+                                    ? "bg-[#ce31a4] text-white"
+                                    : "bg-white/90 text-slate-600 hover:text-[#ce31a4]"
+                                }`}
+                              >
+                                <Bookmark
+                                  size={17}
+                                  fill={
+                                    saved.includes(article.id)
+                                      ? "currentColor"
+                                      : "none"
+                                  }
+                                />
+                              </button>
+                            </div>
+
+                            <div className="flex h-[calc(100%-224px)] flex-col p-6">
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-semibold text-slate-400">
+                                <span className="flex items-center gap-1.5">
+                                  <CalendarDays size={13} />
+                                  {article.date}
+                                </span>
+                                <span className="flex items-center gap-1.5">
+                                  <Clock3 size={13} />
+                                  {article.read}
+                                </span>
+                              </div>
+
+                              <h3
+                                onClick={() => openArticle(article)}
+                                className="mt-4 cursor-pointer text-lg font-extrabold leading-snug text-[#14283d] transition-colors duration-300 group-hover:text-[#3197ce]"
+                              >
+                                {article.title}
+                              </h3>
+
+                              <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-500">
+                                {article.excerpt}
+                              </p>
+
+                              <div className="mt-auto pt-6">
+                                <div className="mb-5 h-px w-full bg-slate-100 transition-colors duration-300 group-hover:bg-[#3197ce]/20" />
+
+                                <button
+                                  onClick={() => openArticle(article)}
+                                  className="inline-flex items-center gap-2 text-sm font-extrabold text-[#3197ce] transition-all duration-300 hover:gap-3"
+                                >
+                                  Read article
+                                  <ArrowUpRight size={17} />
+                                </button>
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </motion.article>
+                    ))}
+                  </AnimatePresence>
+                </motion.div>
+
+                {/* Empty state */}
+                {visibleArticles.length === 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-8 rounded-[28px] border border-dashed border-slate-300 bg-white px-5 py-20 text-center"
                   >
-                    Clear filters
-                  </button>
-                </div>
-              )}
+                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#3197ce]/10 text-[#3197ce]">
+                      <Search size={28} />
+                    </div>
 
-              {visibleArticles.length > 0 && visibleArticles.length < nonFeatured.length && (
-                <div className="mt-12 text-center">
-                  <button onClick={() => setVisibleCount((prev) => prev + 3)} className="inline-flex items-center gap-3 rounded-full border border-[#3197ce]/30 bg-white px-7 py-4 text-sm font-extrabold text-[#3197ce] shadow-sm transition hover:bg-[#3197ce] hover:text-white">
-                    Load more insights <ArrowRight size={17} />
-                  </button>
-                </div>
-              )}
+                    <h3 className="mt-6 text-2xl font-extrabold text-[#14283d]">
+                      No insights found
+                    </h3>
+
+                    <p className="mt-2 text-sm text-slate-500">
+                      Try another keyword or choose a different category.
+                    </p>
+
+                    <button
+                      onClick={() => {
+                        setSearch("");
+                        selectCategory("All Insights");
+                      }}
+                      className="mt-7 rounded-full bg-[#3197ce] px-7 py-3 text-sm font-bold text-white shadow-lg shadow-[#3197ce]/20 transition hover:-translate-y-1 hover:bg-[#217eaf]"
+                    >
+                      Clear filters
+                    </button>
+                  </motion.div>
+                )}
+
+                {/* Load more */}
+                {visibleArticles.length > 0 &&
+                  visibleArticles.length < nonFeatured.length && (
+                    <div className="mt-12 flex justify-center">
+                      <button
+                        onClick={() => setVisibleCount((prev) => prev + 3)}
+                        className="group inline-flex items-center gap-3 rounded-full border border-[#3197ce]/30 bg-white px-8 py-4 text-sm font-extrabold text-[#3197ce] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#3197ce] hover:bg-[#3197ce] hover:text-white hover:shadow-xl hover:shadow-[#3197ce]/20"
+                      >
+                        Load more insights
+                        <ArrowRight
+                          size={18}
+                          className="transition-transform duration-300 group-hover:translate-x-1"
+                        />
+                      </button>
+                    </div>
+                  )}
+              </div>
             </section>
+
 
             {/* TOPICS */}
             <section className="mx-auto max-w-[1440px] px-5 py-14 md:px-10 xl:px-16">
