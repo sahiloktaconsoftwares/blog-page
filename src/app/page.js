@@ -233,10 +233,6 @@ useEffect(() => {
             Let's Talk <ArrowUpRight size={16} />
           </a>
 
-          <Link href="/design-02" className="inline-flex items-center gap-2 rounded-full bg-[#3197ce] px-4 py-3 text-xs font-bold text-white shadow-lg shadow-[#3197ce]/20 transition hover:-translate-y-1 hover:bg-[#267eae] sm:px-5 sm:text-sm">
-            Next Design <span>→</span>
-          </Link>
-
           <button
             className="rounded-xl border border-slate-200 bg-white p-3 text-slate-700 md:hidden"
             onClick={() => setMenuOpen(!menuOpen)}
